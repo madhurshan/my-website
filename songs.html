@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>All Songs — My Music</title>
+  <meta name="description" content="All songs list with player and search" />
+
+  <!-- Simple, modern CSS -->
+  <style>
+    :root{
+      --bg: #0f1724;
+      --card: #0b1221;
+      --muted: #99a3b2;
+      --accent: #6ee7b7;
+      --glass: rgba(255,255,255,0.03);
+      --radius: 12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      background: linear-gradient(180deg,#071026 0%, #0b1220 60%);
+      color: #e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:28px auto;
+      padding:20px;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+
+    header h1{
+      margin:0;
+      font-size:1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p{
+      margin:0;
+      color:var(--muted);
+      font-size:0.95rem;
+    }
+
+    .controls{
+      margin-left:auto;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .search {
+      background:var(--glass);
+      border: 1px solid rgba(255,255,255,0.03);
+      padding:8px 12px;
+      border-radius:999px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      min-width:220px;
+    }
+    .search input{
+      background:transparent;
+      border:0;
+      outline:0;
+      color:inherit;
+      width:100%;
+      font-size:0.95rem;
+    }
+
+    .now-playing{
+      margin:16px 0;
+      display:flex;
+      gap:16px;
+      align-items:center;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:12px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .np-art{
+      width:64px;height:64px;border-radius:8px;flex:0 0 64px;background:#08121a;display:grid;place-items:center;font-weight:600;color:var(--muted);
+    }
+    .np-meta{
+      flex:1;
+      min-width:0;
+    }
+    .np-meta .title{font-weight:600}
+    .np-meta .artist{color:var(--muted);font-size:0.9rem;margin-top:4px}
+
+    /* Song grid */
+    .grid{
+      display:grid;
+      gap:14px;
+      grid-template-columns: repeat(auto-fill,minmax(260px,1fr));
+      margin-top:18px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:12px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      transition: transform .15s ease, box-shadow .15s ease;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .card:hover{ transform: translateY(-6px); box-shadow: 0 8px 30px rgba(2,6,23,0.6); }
+
+    .art{
+      width:72px;height:72px;border-radius:8px;flex:0 0 72px;background:#07121a;display:grid;place-items:center;color:var(--muted);
+      overflow:hidden;
+    }
+    .meta{flex:1; min-width:0;}
+    .meta .title{font-weight:700; font-size:1rem; margin:0 0 6px 0; white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+    .meta .artist { color:var(--muted); font-size:0.9rem; margin-bottom:8px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+
+    .actions{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .btn{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      color:inherit;
+      font-size:0.9rem;
+    }
+    .btn.play{
+      background: linear-gradient(90deg, rgba(110,231,183,0.12), rgba(102,180,255,0.06));
+      border: 1px solid rgba(110,231,183,0.12);
+      padding:8px 12px;
+    }
+    .btn:active{ transform: translateY(1px); }
+
+    .small{ font-size:0.85rem; color:var(--muted) }
+
+    /* Responsive tweaks */
+    @media (max-width:520px){
+      .art{ width:56px; height:56px; flex:0 0 56px;}
+      .np-art{width:48px;height:48px;flex:0 0 48px}
+      header h1{font-size:1.2rem}
+    }
+
+    /* visually-hidden for accessibility */
+    .visually-hidden{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;border:0;padding:0;margin:-1px}
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app">
+    <header>
+      <div>
+        <h1>All Songs</h1>
+        <p>Browse, play and download songs. Replace the sample files in <code>songs/</code>.</p>
+      </div>
+
+      <div class="controls" role="region" aria-label="Controls">
+        <div class="search" title="Search songs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Search title or artist..." aria-label="Search songs" />
+        </div>
+        <button class="btn" id="btn-shuffle" title="Shuffle play">Shuffle</button>
+        <button class="btn" id="btn-play-all" title="Play all">Play all</button>
+      </div>
+    </header>
+
+    <section class="now-playing" aria-live="polite">
+      <div class="np-art" id="np-art">♪</div>
+      <div class="np-meta">
+        <div class="title" id="np-title">Nothing playing</div>
+        <div class="artist" id="np-artist">—</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <div class="small" id="np-time">00:00 / 00:00</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="prev">Prev</button>
+          <button class="btn play" id="playpause">Play</button>
+          <button class="btn" id="next">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Song list -->
+    <section id="song-list" class="grid" aria-label="Song list">
+      <!-- Each .card represents a song. Update data-src to point to your mp3 file and data-art to an image (optional) -->
+      <!-- Example songs — replace these with your actual files -->
+      <article class="card" data-title="piyambanna ahase" data-artist="none" data-src="ahase.mp3" data-art="ahase.jpg">
+        <div class="art"><img src="ahase.jpg" alt="Morning Breeze cover" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="meta">
+          <div class="title">piyambanna ahase</div>
+          <div class="artist">Lina Perera</div>
+          <div class="small">Album: Daylight • 2024</div>
+        </div>
+        <div class="actions">
+          <button class="btn play" data-action="play">Play</button>
+          <a class="btn" href="ahase.mp3" download>Download</a>
+        </div>
+      </article>
+
+      <article class="card" data-title="anbil-avan" data-artist="ar rahuman" data-src="anbil-avan.mp3" data-art="ahase.jpg">
+        <div class="art"><img src="ahase.jpg" alt="anbil avan Song" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="meta">
+          <div class="title">anbil-avan</div>
+          <div class="artist">ar rahuman</div>
+          <div class="small">Single • 2023</div>
+        </div>
+        <div class="actions">
+          <button class="btn play" data-action="play">Play</button>
+          <a class="btn" href="anbil-avan.mp3" download>Download</a>
+        </div>
+      </article>
+
+      <article class="card" data-title="album song" data-artist="saiabshyankar" data-src="Aasakooda.mp3" data-art="ahase.jpg">
+        <div class="art"><img src="ahase.jpg" alt="love cover" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="meta">
+          <div class="title">love cover</div>
+          <div class="artist">saiabshyankar.</div>
+          <div class="small">EP: album • 2024</div>
+          <div class="small">EP: album • 2024</div>
+        </div>
+        <div class="actions">
+          <button class="btn play" data-action="play">Play</button>
+          <a class="btn" href="songs/evening-glow.mp3" download>Download</a>
+        </div>
+      </article>
+
+      <!-- Add more song cards here following the same structure -->
+    </section>
+
+    <!-- Hidden audio element used as the player -->
+    <audio id="player" preload="metadata" class="visually-hidden"></audio>
+
+  </main>
+
+  <!-- JavaScript for functionality: search, play, play-all, shuffle, previous/next -->
+  <script>
+    (function(){
+      const player = document.getElementById('player');
+      const searchInput = document.getElementById('search');
+      const listEl = document.getElementById('song-list');
+      const cards = Array.from(listEl.querySelectorAll('.card'));
+      const npTitle = document.getElementById('np-title');
+      const npArtist = document.getElementById('np-artist');
+      const npArt = document.getElementById('np-art');
+      const npTime = document.getElementById('np-time');
+      const playpauseBtn = document.getElementById('playpause');
+      const prevBtn = document.getElementById('prev');
+      const nextBtn = document.getElementById('next');
+      const btnPlayAll = document.getElementById('btn-play-all');
+      const btnShuffle = document.getElementById('btn-shuffle');
+
+      // Build an array of songs from DOM
+      const songs = cards.map((card, idx) => {
+        return {
+          el: card,
+          title: card.dataset.title || 'Unknown title',
+          artist: card.dataset.artist || 'Unknown artist',
+          src: card.dataset.src || '',
+          art: card.dataset.art || '',
+          index: idx
+        };
+      });
+
+      let currentIndex = -1;
+      let queue = songs.map(s => s.index); // order of playback
+
+      // Helper - set now playing UI
+      function setNowPlaying(song){
+        if(!song){
+          npTitle.textContent = 'Nothing playing';
+          npArtist.textContent = '—';
+          npArt.textContent = '♪';
+          return;
+        }
+        npTitle.textContent = song.title;
+        npArtist.textContent = song.artist;
+        if(song.art){
+          npArt.innerHTML = '<img src="' + song.art + '" alt="' + song.title + ' cover" style="width:100%;height:100%;object-fit:cover">';
+        } else {
+          npArt.textContent = '♪';
+        }
+      }
+
+      // Play a specific index
+      function playIndex(idx){
+        const song = songs[idx];
+        if(!song || !song.src) return;
+        currentIndex = idx;
+        player.src = song.src;
+        player.play().catch(()=>{ /* autoplay blocked by browser */});
+        setNowPlaying(song);
+        updatePlayButtons();
+      }
+
+      // Update card play buttons text
+      function updatePlayButtons(){
+        cards.forEach((c, i) => {
+          const btn = c.querySelector('button[data-action="play"]');
+          if(i === currentIndex && !player.paused){
+            btn.textContent = 'Pause';
+          } else {
+            btn.textContent = 'Play';
+          }
+        });
+
+        playpauseBtn.textContent = player.paused ? 'Play' : 'Pause';
+      }
+
+      // Next / Prev
+      function findQueuePos(index){
+        return queue.indexOf(index);
+      }
+      function playNext(){
+        if(queue.length === 0) return;
+        const pos = findQueuePos(currentIndex);
+        const nextPos = (pos === -1) ? 0 : (pos + 1) % queue.length;
+        const nextIndex = queue[nextPos];
+        playIndex(nextIndex);
+      }
+      function playPrev(){
+        if(queue.length === 0) return;
+        const pos = findQueuePos(currentIndex);
+        const prevPos = (pos === -1) ? 0 : (pos - 1 + queue.length) % queue.length;
+        const prevIndex = queue[prevPos];
+        playIndex(prevIndex);
+      }
+
+      // Search filter
+      searchInput.addEventListener('input', (e) => {
+        const q = (e.target.value || '').trim().toLowerCase();
+        cards.forEach((card, i) => {
+          const title = card.dataset.title.toLowerCase();
+          const artist = (card.dataset.artist || '').toLowerCase();
+          const match = !q || title.includes(q) || artist.includes(q);
+          card.style.display = match ? '' : 'none';
+        });
+      });
+
+      // Card-level play button handlers
+      listEl.addEventListener('click', (e) => {
+        const playBtn = e.target.closest('button[data-action="play"]');
+        if(playBtn){
+          const card = e.target.closest('.card');
+          const idx = cards.indexOf(card);
+          if(idx === -1) return;
+          if(currentIndex === idx && !player.paused){
+            player.pause();
+          } else {
+            playIndex(idx);
+          }
+          updatePlayButtons();
+        }
+      });
+
+      // Play/pause global button
+      playpauseBtn.addEventListener('click', () => {
+        if(!player.src && songs.length) {
+          playIndex(queue[0]);
+          return;
+        }
+        if(player.paused) player.play(); else player.pause();
+        updatePlayButtons();
+      });
+
+      // Prev/Next buttons
+      prevBtn.addEventListener('click', playPrev);
+      nextBtn.addEventListener('click', playNext);
+
+      // Play-all and shuffle
+      btnPlayAll.addEventListener('click', () => {
+        // rebuild queue with currently visible songs (filtered)
+        queue = cards.filter(c => c.style.display !== 'none').map(c => cards.indexOf(c));
+        if(queue.length === 0) return;
+        playIndex(queue[0]);
+      });
+
+      btnShuffle.addEventListener('click', () => {
+        // shuffle visible cards
+        const visible = cards.filter(c => c.style.display !== 'none').map(c => cards.indexOf(c));
+        // simple Fisher-Yates
+        for(let i = visible.length - 1; i > 0; i--){
+          const j = Math.floor(Math.random() * (i + 1));
+          [visible[i], visible[j]] = [visible[j], visible[i]];
+        }
+        if(visible.length) {
+          queue = visible;
+          playIndex(queue[0]);
+        }
+      });
+
+      // When song ends -> next
+      player.addEventListener('ended', () => {
+        playNext();
+      });
+
+      // Update time display
+      player.addEventListener('timeupdate', () => {
+        const cur = player.currentTime || 0;
+        const dur = player.duration || 0;
+        npTime.textContent = formatTime(cur) + ' / ' + (isFinite(dur) ? formatTime(dur) : '00:00');
+        updatePlayButtons();
+      });
+
+      player.addEventListener('play', updatePlayButtons);
+      player.addEventListener('pause', updatePlayButtons);
+
+      function formatTime(s){
+        if(!isFinite(s)) return '00:00';
+        const mm = Math.floor(s / 60);
+        const ss = Math.floor(s % 60);
+        return String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+      }
+
+      // Keyboard accessibility: space toggles play/pause when focused anywhere
+      document.addEventListener('keydown', (e) => {
+        if(e.code === 'Space' && !/input|textarea/i.test(document.activeElement.tagName)){
+          e.preventDefault();
+          if(player.src) {
+            if(player.paused) player.play(); else player.pause();
+            updatePlayButtons();
+          }
+        }
+      });
+
+      // Initialize UI
+      setNowPlaying(null);
+      updatePlayButtons();
+
+      // Accessibility: expose the list length and helpful instructions
+      listEl.setAttribute('aria-live','polite');
+
+    })();
+  </script>
+
+</body>
+</html>

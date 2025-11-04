@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tamil Motivation</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 100px; }
+    #quote { font-size: 24px; margin-bottom: 20px; }
+    button { padding: 10px 20px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h2>முன்னேறும் வார்த்தைகள்</h2>
+  <div id="open">open காண இங்கே கிளிக் செய்யவும்</div>
+  <button onclick="showopen()">open காண்க</button>
+
+  <script>
+    const quotes = [
+      "வெற்றி என்பது ஒரு பயணம், ஒரு இலக்கு அல்ல.",
+      "தோல்வி என்பது வெற்றிக்கான படிக்கட்டி.",
+      "நம்பிக்கையே முதல் வெற்றி.",
+      "நாளைய வெற்றி, இன்றைய முயற்சியில் இருக்கிறது."
+    ];
+    function showopen() {
+      const index = Math.floor(Math.random() * quotes.length);
+      document.getElementById("quote").innerText = quotes[index];
+    }
+  </script>
+</body>
+</html>

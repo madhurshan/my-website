@@ -1,0 +1,9 @@
+.happy__birthday::before{
+	font-family:'my love';
+	content:"happy birthday!";
+	color:#c2185b;
+	font-size:3.5em;
+	font-weight:700;
+	text-shadow:2px,2px,5px rgba(255,255,255,0.7);
+}
+
